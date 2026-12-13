@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c2348" />
+      <stop offset="100%" stop-color="#040812" />
+    </linearGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#007AFF" />
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="55%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="115" fill="url(#bg)" />
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="8" />
+  <rect x="130" y="96" width="64" height="320" rx="32" fill="url(#stem)" />
+  <path d="M176 272 C236 272, 290 116, 384 104 C354 180, 290 248, 192 294 Z" fill="url(#ribbon)" />
+  <path d="M188 238 C276 260, 332 328, 392 408 C316 408, 252 332, 180 282 Z" fill="url(#stem)" />
+</svg>
