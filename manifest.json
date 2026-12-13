@@ -1,0 +1,19 @@
+{
+  "name": "KasKu — Keuangan Pribadi",
+  "short_name": "KasKu",
+  "description": "Aplikasi pencatat keuangan pribadi, dompet, aset, dan tagihan rutin.",
+  "start_url": "/KasKu/",
+  "scope": "/KasKu/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071124",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
