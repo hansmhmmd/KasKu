@@ -1,7 +1,7 @@
 // ============================================================================
 // SERVICE WORKER - KASKU PWA / TWA OFFLINE & CACHE MANAGER
 // ============================================================================
-const CACHE_NAME = 'kasku-cache-v7';
+const CACHE_NAME = 'kasku-cache-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
