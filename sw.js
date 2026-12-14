@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kasku-cache-v1';
+const CACHE_NAME = 'kasku-cache-v2';
 const ASSETS = [
   './',
   './index.html',
