@@ -7,9 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="KasKu" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230c1f3f'/%3E%3Cstop offset='100%25' stop-color='%23050a14'/%3E%3C/linearGradient%3E%3ClinearGradient id='k1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23bae6fd'/%3E%3Cstop offset='50%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='k2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%230369a1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23bg)'/%3E%3Crect x='2' y='2' width='116' height='116' rx='26' fill='none' stroke='%237dd3fc' stroke-opacity='0.45' stroke-width='2'/%3E%3Crect x='32' y='26' width='14' height='68' rx='7' fill='url(%23k1)'/%3E%3Cpath d='M42 64 C54 64, 66 30, 86 28 C80 44, 66 58, 46 68 Z' fill='url(%23k2)'/%3E%3Cpath d='M45 58 C64 62, 76 76, 88 92 C72 92, 58 76, 43 66 Z' fill='url(%23k1)'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230c1f3f'/%3E%3Cstop offset='100%25' stop-color='%23050a14'/%3E%3C/linearGradient%3E%3ClinearGradient id='k1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23bae6fd'/%3E%3Cstop offset='50%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3ClinearGradient id='k2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%230369a1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23bg)'/%3E%3Crect x='2' y='2' width='116' height='116' rx='26' fill='none' stroke='%237dd3fc' stroke-opacity='0.45' stroke-width='2'/%3E%3Crect x='32' y='26' width='14' height='68' rx='7' fill='url(%23k1)'/%3E%3Cpath d='M42 64 C54 64, 66 30, 86 28 C80 44, 66 58, 46 68 Z' fill='url(%23k2)'/%3E%3Cpath d='M45 58 C64 62, 76 76, 88 92 C72 92, 58 76, 43 66 Z' fill='url(%23k1)'/%3E%3C/svg%3E" />
   <title>KasKu — Keuangan Pribadi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -36,31 +36,25 @@
 
   <style>
     :root {
-      --glass-bg: rgba(255, 255, 255, 0.68);
-      --glass-bg-strong: rgba(255, 255, 255, 0.85);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --glass-inner-glow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.04);
-      --glass-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
-      --app-mesh: radial-gradient(at 0% 0%, rgba(0, 122, 255, 0.18) 0px, transparent 50%),
-                  radial-gradient(at 100% 10%, rgba(56, 189, 248, 0.2) 0px, transparent 50%),
-                  radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.15) 0px, transparent 55%),
-                  #f2f5fa;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-bg-strong: rgba(255, 255, 255, 0.96);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.06);
+      --app-mesh: linear-gradient(180deg, #e8f1fc 0%, #f2f5fa 35%, #eef2f9 100%);
     }
 
     html.dark {
-      --glass-bg: rgba(24, 30, 44, 0.64);
-      --glass-bg-strong: rgba(22, 28, 42, 0.86);
-      --glass-border: rgba(255, 255, 255, 0.13);
-      --glass-inner-glow: inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
-      --glass-shadow: 0 14px 35px -5px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.3);
-      --app-mesh: radial-gradient(at 0% 0%, rgba(10, 132, 255, 0.2) 0px, transparent 50%),
-                  radial-gradient(at 100% 15%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
-                  radial-gradient(at 50% 95%, rgba(99, 102, 241, 0.16) 0px, transparent 55%),
-                  #090d16;
+      --glass-bg: rgba(22, 29, 44, 0.88);
+      --glass-bg-strong: rgba(19, 25, 38, 0.96);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 6px 18px -3px rgba(0, 0, 0, 0.38);
+      --app-mesh: linear-gradient(180deg, #0b162c 0%, #090d16 40%, #070a12 100%);
     }
 
     body {
-      background: #0f172a;
+      background: #090d16;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -70,92 +64,80 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* App Frame Mesh Background */
+    /* Lightweight App Background (Zero GPU Overdraw) */
     .ios-wallpaper {
       background: var(--app-mesh);
-      transition: background 0.4s ease;
     }
 
-    /* Authentic Liquid Glass Surface */
+    /* High-FPS Lite Liquid Glass Surface for Mobile GPUs (Helio G88 / Realme C55) */
     .liquid-glass {
       background: var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow), var(--glass-inner-glow);
     }
 
     .liquid-glass-strong {
       background: var(--glass-bg-strong);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow), var(--glass-inner-glow);
+      transform: translate3d(0, 0, 0);
     }
 
     /* Opaque Row Surface so hidden swipe buttons never bleed through */
     .tx-row-surface {
       background: #ffffff;
       border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
     }
     html.dark .tx-row-surface {
       background: #131a29;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.35);
     }
 
-    /* Specular Hero Glass Card (iOS Blue Sapphire) */
+    /* Specular Hero Glass Card (iOS Blue Sapphire - GPU Friendly) */
     .liquid-hero-card {
-      background: linear-gradient(135deg, rgba(0, 122, 255, 0.92) 0%, rgba(2, 132, 199, 0.94) 52%, rgba(15, 23, 42, 0.96) 100%);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      box-shadow: 0 20px 40px -12px rgba(0, 122, 255, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, #007AFF 0%, #0284c7 52%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 12px 24px -8px rgba(0, 122, 255, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transform: translate3d(0, 0, 0);
     }
 
     html.dark .liquid-hero-card {
-      background: linear-gradient(135deg, rgba(3, 105, 161, 0.88) 0%, rgba(17, 24, 39, 0.92) 60%, rgba(9, 13, 22, 0.96) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, #0369a1 0%, #111827 60%, #090d16 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.18);
     }
 
-    /* iOS Tactile Press */
+    /* Fast GPU Tactile Press */
     .ios-press {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: transform 0.14s ease-out;
     }
     .ios-press:active {
-      transform: scale(0.965);
+      transform: scale(0.97);
     }
 
-    /* Background Depth Scale when Bottom Sheet is Open */
-    #appViewport {
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-      transform-origin: top center;
-    }
-    #appViewport.sheet-open {
-      transform: scale(0.94) translateY(8px);
-      border-radius: 28px;
-      filter: brightness(0.88);
-      overflow: hidden;
-    }
-
-    /* iOS Sheet Slide Up */
+    /* Zero-Jank Bottom Sheet Slide Up (Transform + Opacity Only) */
     .ios-sheet-backdrop {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.32s ease;
+      transition: opacity 0.22s ease-out, visibility 0.22s ease-out;
     }
     .ios-sheet-backdrop.active {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
     }
     .ios-sheet-panel {
-      transform: translate(-50%, 102%);
-      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(-50%, 100%, 0);
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .ios-sheet-backdrop.active .ios-sheet-panel {
-      transform: translate(-50%, 0%);
+      transform: translate3d(-50%, 0%, 0);
     }
 
     /* Swipe-to-Action Transaction Row */
@@ -163,6 +145,7 @@
       position: relative;
       overflow: hidden;
       border-radius: 20px;
+      contain: layout paint;
     }
     .swipe-actions {
       position: absolute;
@@ -178,7 +161,8 @@
     .swipe-content {
       position: relative;
       z-index: 2;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       touch-action: pan-y;
     }
     .swipe-content.dragging {
@@ -189,51 +173,48 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Page entrance animation */
+    /* Lightweight Page Entrance */
     @keyframes pageFadeSpring {
-      from { opacity: 0; transform: translateY(10px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .page-enter {
-      animation: pageFadeSpring 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pageFadeSpring 0.2s ease-out forwards;
     }
 
     /* Scanner Laser */
     @keyframes laserSweep {
-      0% { top: 4%; opacity: 0.3; }
-      50% { top: 92%; opacity: 1; }
-      100% { top: 4%; opacity: 0.3; }
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, 180px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
     }
     .scanner-laser {
       position: absolute;
+      top: 8px;
       left: 0;
       right: 0;
       height: 3px;
       background: linear-gradient(90deg, transparent, #007AFF, #7dd3fc, #007AFF, transparent);
-      box-shadow: 0 0 14px 2px rgba(0, 122, 255, 0.85);
-      animation: laserSweep 1.9s infinite ease-in-out;
+      animation: laserSweep 1.8s infinite ease-in-out;
     }
 
-    /* Splash Screen Liquid Glass Transition */
+    /* Fast Splash Screen */
     #kaskuSplashScreen {
       background: radial-gradient(circle at 50% 35%, #0c2348 0%, #071124 55%, #040812 100%);
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.26s ease-out;
+      will-change: opacity;
     }
     #kaskuSplashScreen.splash-hide {
       opacity: 0;
-      transform: scale(1.06);
       pointer-events: none;
     }
     .splash-icon-squircle {
-      background: linear-gradient(145deg, rgba(16, 40, 82, 0.85) 0%, rgba(7, 16, 34, 0.95) 100%);
-      box-shadow: 0 24px 50px -10px rgba(0, 122, 255, 0.45),
-                  0 0 0 1.5px rgba(125, 211, 252, 0.42),
-                  inset 0 2px 3px rgba(255, 255, 255, 0.35),
-                  inset 0 -2px 4px rgba(0, 122, 255, 0.25);
+      background: linear-gradient(145deg, #102852 0%, #071022 100%);
+      box-shadow: 0 14px 32px -8px rgba(0, 122, 255, 0.4),
+                  0 0 0 1.5px rgba(125, 211, 252, 0.4);
     }
     #splashProgressBar {
-      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      transition: width 0.24s ease-out;
     }
   </style>
 </head>
@@ -293,7 +274,7 @@
     <!-- =====================================================================
          MINIMALIST iOS TOP HEADER
          ===================================================================== -->
-    <header class="sticky top-0 z-30 px-5 pt-4 pb-3 flex items-center justify-between backdrop-blur-xl bg-white/40 dark:bg-slate-950/40 border-b border-white/50 dark:border-white/10">
+    <header class="sticky top-0 z-30 px-5 pt-4 pb-3 flex items-center justify-between bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-white/10">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl splash-icon-squircle flex items-center justify-center shrink-0">
           <svg viewBox="0 0 120 120" class="w-6 h-6" aria-hidden="true">
@@ -1382,13 +1363,11 @@
     }
 
     function openSheet(sheetId) {
-      document.getElementById('appViewport').classList.add('sheet-open');
       document.getElementById(sheetId).classList.add('active');
-      lucide.createIcons();
+      lucide.createIcons({ root: document.getElementById(sheetId) });
     }
 
     function closeAllSheets() {
-      document.getElementById('appViewport').classList.remove('sheet-open');
       document.querySelectorAll('.ios-sheet-backdrop').forEach(s => s.classList.remove('active'));
     }
 
@@ -3553,20 +3532,20 @@
       if (!splash || !bar) return;
 
       requestAnimationFrame(() => {
-        bar.style.width = '58%';
+        bar.style.width = '75%';
       });
 
       setTimeout(() => {
         bar.style.width = '100%';
-      }, 450);
+      }, 220);
 
       setTimeout(() => {
         splash.classList.add('splash-hide');
         evaluateSmartReminders(true);
         setTimeout(() => {
           splash.remove();
-        }, 520);
-      }, 1050);
+        }, 280);
+      }, 520);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
