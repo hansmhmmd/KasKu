@@ -1,7 +1,7 @@
 // ============================================================================
 // SERVICE WORKER - KASKU PWA / TWA OFFLINE & CACHE MANAGER
 // ============================================================================
-const CACHE_NAME = 'kasku-cache-v6';
+const CACHE_NAME = 'kasku-cache-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const CORE_ASSETS = [
   './icon.svg'
 ];
 
-// 1. Install: Simpan aset inti ke cache dan langsung aktifkan Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
@@ -17,7 +16,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// 2. Activate: Hapus seluruh cache versi lama
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -31,38 +29,30 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. Fetch: Lewati panggilan API eksternal (Gemini AI), gunakan Network-First untuk aset lokal
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  if (url.hostname.includes('generativelanguage.googleapis.com')) {
+  if (
+    url.hostname.includes('generativelanguage.googleapis.com') ||
+    url.hostname.includes('cdn.jsdelivr.net')
+  ) {
     return;
   }
 
   event.respondWith(
     fetch(event.request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+      .then((networkRes) => {
+        if (networkRes && networkRes.status === 200 && url.origin === self.location.origin) {
+          const clone = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        return networkResponse;
+        return networkRes;
       })
-      .catch(() =>
-        caches.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-        })
-      )
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
   );
 });
 
-// 4. Notification Click: Buka atau fokuskan jendela aplikasi KasKu saat notifikasi diketuk
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(
