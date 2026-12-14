@@ -2117,7 +2117,7 @@
     }
 
     async function resolveActiveGeminiModels(apiKeyStr) {
-      const preferred = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const preferred = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKeyStr)}`);
         if (!res.ok) return preferred;
@@ -2132,6 +2132,9 @@
         preferred.forEach(p => {
           const exact = available.find(a => a === p);
           if (exact && !ordered.includes(exact)) ordered.push(exact);
+        });
+        available.forEach(a => {
+          if (a.includes('3.5') && !ordered.includes(a)) ordered.push(a);
         });
         available.forEach(a => {
           if (!ordered.includes(a)) ordered.push(a);
