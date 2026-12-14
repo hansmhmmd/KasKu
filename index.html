@@ -2031,7 +2031,7 @@
       document.getElementById('strukDateInput').value = getTodayISO();
     }
 
-    function compressImageToBase64(dataUrl, maxDim = 1280) {
+    function compressImageToBase64(dataUrl, maxDim = 1800) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -2046,7 +2046,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const compressedUrl = canvas.toDataURL('image/jpeg', 0.9);
           resolve(compressedUrl.split(',')[1]);
         };
         img.onerror = () => resolve(dataUrl.split(',')[1]);
@@ -2081,9 +2081,9 @@
       const ignoreRegex = /(total|subtotal|sub total|tunai|cash|kembalian|kembali|change|debit|kredit|qris|bayar|hemat|diskon|disc|npwp|jl\.|jalan|telp|terima kasih|thank you|kasir|no\.|tanggal|tgl|waktu|jam)/i;
 
       let merchant = fallbackMerchant;
-      for (const l of lines.slice(0, 4)) {
-        if (l.length >= 3 && !/\d{4,}/.test(l) && !ignoreRegex.test(l)) {
-          merchant = l.replace(/[^a-zA-Z0-9\s.&'-]/g, '').trim() || fallbackMerchant;
+      for (const line of lines.slice(0, 4)) {
+        if (line.length >= 3 && !/\d{5,}/.test(line) && !ignoreRegex.test(line)) {
+          merchant = line.replace(/[^a-zA-Z0-9\s&.-]/g, '').trim() || fallbackMerchant;
           break;
         }
       }
@@ -2091,52 +2091,81 @@
       const items = [];
       for (const line of lines) {
         if (ignoreRegex.test(line)) continue;
-        const priceMatches = line.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,7})(?!\d)/gi);
-        if (!priceMatches) continue;
-        const lastPriceStr = priceMatches[priceMatches.length - 1];
-        const amount = Number(lastPriceStr.replace(/\D/g, ''));
-        if (amount < 100 || amount > 100000000) continue;
-
-        let namePart = line.slice(0, line.lastIndexOf(lastPriceStr))
-          .replace(/\b\d+\s*[xX*@]\s*\d+(?:[.,]\d{3})*/g, '')
-          .replace(/^[\d\s\-*•]+/, '')
-          .replace(/[^a-zA-Z0-9\s/%().&-]/g, '')
-          .trim();
-
-        if (namePart.length >= 2) {
-          items.push({
-            name: namePart,
-            category: inferReceiptCategory(namePart),
-            amount
-          });
+        const priceMatch = line.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,8})\s*$/i);
+        if (priceMatch) {
+          const amount = Number(priceMatch[1].replace(/\D/g, '')) || 0;
+          if (amount >= 100 && amount < 50000000) {
+            const rawName = line.slice(0, priceMatch.index).replace(/^[\d\s*xX.-]+/, '').trim();
+            if (rawName.length >= 2) {
+              items.push({
+                name: rawName,
+                category: inferReceiptCategory(rawName),
+                amount
+              });
+            }
+          }
         }
       }
 
       return { merchant, date: getTodayISO(), items };
     }
 
+    async function callGeminiVisionJSON(base64Data, apiKeyStr, promptText) {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      let lastErrorMsg = 'Gagal terhubung ke server Gemini AI';
+
+      for (const modelName of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKeyStr)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+                ]
+              }],
+              generationConfig: { temperature: 0.1 }
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            lastErrorMsg = data?.error?.message || `HTTP ${res.status}`;
+            if (res.status === 400 || res.status === 403) break;
+            continue;
+          }
+
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            lastErrorMsg = 'Format jawaban Gemini tidak terbaca';
+            continue;
+          }
+          return JSON.parse(jsonMatch[0]);
+        } catch (err) {
+          lastErrorMsg = err.message || lastErrorMsg;
+        }
+      }
+      throw new Error(lastErrorMsg);
+    }
+
     async function analyzeReceiptWithGemini(base64Data, apiKeyStr) {
       const catNames = CATEGORIES.map(c => c.id).join(', ');
-      const prompt = `Analisis foto struk belanja ini secara teliti. Ekstrak nama toko (merchant), tanggal transaksi (format YYYY-MM-DD jika ada, atau kosongkan), dan daftar setiap item pembelian serta pajak/PPN/biaya layanan (JANGAN masukkan baris Total, Subtotal, Tunai, atau Kembalian). Pilih kategori paling tepat untuk setiap baris dari daftar ini: [${catNames}]. Balas HANYA JSON valid dengan struktur: {"merchant":"Nama Toko","date":"YYYY-MM-DD","items":[{"name":"Nama Item","category":"Kategori","amount":15000}]}`;
+      const prompt = `Analisis foto struk belanja Indonesia ini secara akurat.
+Aturan wajib:
+1. Ekstrak nama toko/merchant utama di bagian atas struk.
+2. Ekstrak tanggal struk dalam format YYYY-MM-DD (jika tidak ada, kosongkan "").
+3. Ekstrak SETIAP baris item yang dibeli beserta harga total baris item tersebut (setelah diskon baris jika ada), serta baris Pajak/PPN/PB1/Service Charge jika tertera.
+4. ABAIKAN nomor kode barang/PLU/barcode (angka panjang di sebelah kiri nama barang) dan JANGAN masukkan baris TOTAL, SUBTOTAL, TUNAI, CASH, DEBIT, QRIS, atau KEMBALIAN.
+5. Ubah nominal harga Rupiah menjadi angka bulat integer (contoh: 15.500 -> 15500).
+6. Pilih kategori paling tepat dari daftar: [${catNames}].
+Balas HANYA dengan JSON murni tanpa teks tambahan:
+{"merchant":"Nama Toko","date":"YYYY-MM-DD","items":[{"name":"Nama Barang","category":"Kategori","amount":15500}]}`;
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKeyStr)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
-            ]
-          }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-        })
-      });
-
-      if (!res.ok) throw new Error('Gagal terhubung ke Gemini AI');
-      const data = await res.json();
-      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      return JSON.parse(rawJson);
+      return await callGeminiVisionJSON(base64Data, apiKeyStr, prompt);
     }
 
     function handleReceiptImageUpload(event) {
@@ -2156,7 +2185,7 @@
 
         try {
           if (savedKey) {
-            const base64 = await compressImageToBase64(dataUrl);
+            const base64 = await compressImageToBase64(dataUrl, 1800);
             parsed = await analyzeReceiptWithGemini(base64, savedKey);
           } else {
             usedEngine = 'OCR Lokal';
@@ -2165,6 +2194,7 @@
             parsed = parseOcrReceiptText(ocrRes.data.text || '', fallbackMerchant);
           }
         } catch (err) {
+          showToast(`Gemini gagal: ${err.message}. Beralih ke OCR...`);
           try {
             usedEngine = 'OCR Cadangan';
             const Tesseract = await loadTesseractOCR();
@@ -2460,23 +2490,8 @@
     }
 
     async function analyzeScreenshotWithGemini(base64Data, apiKeyStr) {
-      const prompt = `Analisis screenshot aplikasi M-Banking atau E-Wallet ini. Identifikasi nama aplikasi/bank (contoh: BCA, BRI, Mandiri, BNI, SeaBank, GoPay, DANA, OVO, ShopeePay) dan nominal saldo utama yang tertera. Balas HANYA JSON valid: {"appName":"BCA","balance":1500000}`;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKeyStr)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
-            ]
-          }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-        })
-      });
-      if (!res.ok) throw new Error('Gemini SS gagal');
-      const data = await res.json();
-      return JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+      const prompt = `Analisis screenshot aplikasi M-Banking atau E-Wallet Indonesia ini. Identifikasi nama bank/aplikasi (contoh: BCA, BRI, Mandiri, BNI, SeaBank, Jago, GoPay, DANA, OVO, ShopeePay) dan nominal saldo utama yang tampil sebagai angka bulat integer Rupiah (contoh: Rp 1.500.000 -> 1500000). Balas HANYA JSON murni: {"appName":"BCA","balance":1500000}`;
+      return await callGeminiVisionJSON(base64Data, apiKeyStr, prompt);
     }
 
     function handleScreenshotBalanceUpload(event) {
@@ -2494,7 +2509,7 @@
 
         try {
           if (savedKey) {
-            const base64 = await compressImageToBase64(dataUrl);
+            const base64 = await compressImageToBase64(dataUrl, 1600);
             scanResult = await analyzeScreenshotWithGemini(base64, savedKey);
           } else {
             usedEngine = 'OCR Lokal';
@@ -2503,6 +2518,7 @@
             scanResult = parseOcrBalanceText(ocrRes.data.text || '');
           }
         } catch (err) {
+          showToast(`Gemini gagal: ${err.message}`);
           usedEngine = 'OCR Cadangan';
           try {
             const Tesseract = await loadTesseractOCR();
